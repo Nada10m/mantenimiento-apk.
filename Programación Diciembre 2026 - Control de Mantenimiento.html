@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -176,8 +177,8 @@
         /**
          * Claves en localStorage (v3 actual y v2 previa para migración automática)
          */
-        const STORAGE_KEY = "jonathan_castillo_dic2026_v3";
-        const PREV_STORAGE_KEY = "jonathan_castillo_dic2026_v2";
+        const STORAGE_KEY = "mr_robot_dic2026_v3";
+        const PREV_STORAGE_KEY = "mr_robot_dic2026_v2";
 
         /**
          * Columnas de días de Diciembre 2026 (del 1 al 18) para la Vista Tabla (Hoja)
@@ -266,7 +267,7 @@
                     }
                 }
 
-                // Migración automática desde jonathan_castillo_dic2026_v2
+                // Migración automática desde mr_robot_dic2026_v2
                 const rawV2 = localStorage.getItem(PREV_STORAGE_KEY);
                 if (rawV2) {
                     const parsedV2 = JSON.parse(rawV2);
@@ -399,7 +400,7 @@
             const percent = Math.round((doneItems.length / total) * 100);
 
             const lines = [
-                `📋 *PROGRAMACIÓN DICIEMBRE 2026 — JONATHAN CASTILLO*`,
+                `📋 *PROGRAMACIÓN DICIEMBRE 2026 — MR ROBOT*`,
                 `Avance: ${doneItems.length}/${total} (${percent}%)`,
                 ``,
                 `✅ *COMPLETADOS (X):*`
@@ -891,3 +892,4 @@
     </script>
 </body>
 </html>
+
