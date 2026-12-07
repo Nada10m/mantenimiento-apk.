@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programación Diciembre 2026 — Mr Robot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen pb-24 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Contenedor Principal -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-7">
+
+        <!-- Encabezado Fijo con Progreso, Búsqueda y Pestañas -->
+        <header class="bg-[#1e293b]/95 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-md sticky top-2 z-30">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-[#10b981] border border-emerald-500/30">
+                            DICIEMBRE 2026
+                        </span>
+                        <span class="text-xs text-slate-400 font-medium">Control de Mantenimiento</span>
+                    </div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-1 leading-tight">
+                        Programación Diciembre 2026 — Mr Robot
+                    </h1>
+                </div>
+
+                <!-- Contador de Progreso General -->
+                <div class="flex items-center justify-between sm:justify-end gap-4 bg-[#0f172a] px-4 py-2.5 rounded-xl border border-slate-700/80 shrink-0">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Completados</p>
+                        <div class="flex items-baseline gap-1">
+                            <span id="completed-count" class="text-2xl font-black text-[#10b981]">0</span>
+                            <span class="text-sm text-slate-400 font-semibold">/ 32</span>
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-700"></div>
+                    <div class="text-right">
+                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Avance</p>
+                        <span id="completed-percent" class="text-xl font-extrabold text-white">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso Visual -->
+            <div class="w-full bg-[#0f172a] rounded-full h-2.5 mt-3.5 overflow-hidden border border-slate-800">
+                <div id="progress-bar" class="bg-gradient-to-r from-[#10b981] to-emerald-400 h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Pestañas de Vista y Buscador -->
+            <div class="mt-4 flex flex-col md:flex-row gap-2.5">
+                <!-- Selector de Vista (Pestañas superiores) -->
+                <div class="grid grid-cols-2 bg-[#0f172a] p-1 rounded-xl border border-slate-700/80 shrink-0">
+                    <button id="tab-day-view" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#1e293b] text-white shadow-sm border border-slate-600/50 transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Vista por Día
+                    </button>
+                    <button id="tab-table-view" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        Vista Tabla (Hoja)
+                    </button>
+                </div>
+
+                <!-- Barra de Búsqueda en Tiempo Real -->
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Buscar edificio, elevador o # (ej. Lubri, Milea, 20)..." 
+                        class="w-full bg-[#0f172a] border border-slate-700/80 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981] focus:ring-1 focus:ring-[#10b981] transition"
+                    >
+                    <button id="clear-search" type="button" aria-label="Limpiar búsqueda" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 rounded-lg">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros Rápidos y Acciones -->
+            <div class="flex items-center justify-between gap-2 mt-3 flex-wrap">
+                <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+                    <button type="button" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#10b981] text-slate-950 transition whitespace-nowrap">
+                        Todos (32)
+                    </button>
+                    <button type="button" data-filter="pending" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f172a] text-slate-300 border border-slate-700/80 hover:border-slate-500 transition whitespace-nowrap">
+                        Pendientes (<span id="pending-badge">32</span>)
+                    </button>
+                    <button type="button" data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f172a] text-slate-300 border border-slate-700/80 hover:border-slate-500 transition whitespace-nowrap">
+                        Completados (X) (<span id="done-badge">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button id="copy-summary-btn" type="button" class="text-xs font-bold text-[#10b981] hover:text-emerald-300 px-3 py-1.5 rounded-xl bg-[#0f172a] border border-emerald-500/30 hover:border-emerald-400 transition whitespace-nowrap flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                        </svg>
+                        Copiar Resumen
+                    </button>
+                    <button id="open-reset-modal" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-2.5 py-1.5 rounded-xl hover:bg-rose-500/10 transition whitespace-nowrap">
+                        Reiniciar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Barra de Ayuda Rápida -->
+        <div class="mt-3.5 px-3.5 py-2.5 bg-[#1e293b]/60 border border-slate-800 rounded-xl flex items-center justify-between gap-2 text-xs text-slate-300">
+            <span class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-emerald-500/20 text-[#10b981] font-black flex items-center justify-center border border-emerald-500/40 shrink-0">X</span>
+                <span>Toca cualquier equipo o casilla programada para marcar/desmarcar con <strong>X</strong>. Guardado automático activo.</span>
+            </span>
+        </div>
+
+        <!-- Área Principal de Renderizado -->
+        <main id="content-area" class="mt-5 space-y-6">
+            <!-- Se genera dinámicamente desde JavaScript -->
+        </main>
+
+    </div>
+
+    <!-- Modal de Confirmación para Reiniciar Marcas -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-[#1e293b] border border-slate-600 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-white">¿Reiniciar todas las X?</h3>
+            <p class="text-sm text-slate-300 mt-1">
+                Se quitarán todas las marcas de completado (X) para iniciar de cero. Tus notas técnicas no se borrarán.
+            </p>
+            <div class="flex flex-col gap-2 mt-5">
+                <button id="confirm-reset-marks" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 transition">
+                    Sí, limpiar todas las X
+                </button>
+                <button id="cancel-reset-btn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold text-slate-300 bg-[#0f172a] border border-slate-700 hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Flotante (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#1e293b] border border-slate-600 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200">
+        <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+        <span id="toast-message">Guardado</span>
+    </div>
+
+    <script>
+        /**
+         * Claves en localStorage (v3 actual y v2 previa para migración automática)
+         */
+        const STORAGE_KEY = "jonathan_castillo_dic2026_v3";
+        const PREV_STORAGE_KEY = "jonathan_castillo_dic2026_v2";
+
+        /**
+         * Columnas de días de Diciembre 2026 (del 1 al 18) para la Vista Tabla (Hoja)
+         */
+        const TABLE_DAYS = [
+            { num: 1, letter: "M" },
+            { num: 2, letter: "X" },
+            { num: 3, letter: "J" },
+            { num: 4, letter: "V" },
+            { num: 5, letter: "S", weekend: true },
+            { num: 6, letter: "D", weekend: true },
+            { num: 7, letter: "L" },
+            { num: 8, letter: "M" },
+            { num: 9, letter: "X" },
+            { num: 10, letter: "J" },
+            { num: 11, letter: "V" },
+            { num: 12, letter: "S", weekend: true, zeptoDay: true },
+            { num: 13, letter: "D", weekend: true },
+            { num: 14, letter: "L" },
+            { num: 15, letter: "M" },
+            { num: 16, letter: "X" },
+            { num: 17, letter: "J" },
+            { num: 18, letter: "V" }
+        ];
+
+        /**
+         * Lista exacta de los 32 ítems (1 al 32) con LUBRI IMPORT -> Elevador 1
+         */
+        const SCHEDULE_ITEMS = [
+            { id: "1", displayNo: "1", project: "VILLA SOL", equipment: "Elevador 1", frequency: "Mensual", dayNum: 1, dayLabel: "Martes 1 Dic", isAmber: false, isZepto: false },
+            { id: "2", displayNo: "2", project: "VILLA SOL", equipment: "Elevador 2", frequency: "Mensual", dayNum: 1, dayLabel: "Martes 1 Dic", isAmber: false, isZepto: false },
+            { id: "3", displayNo: "3", project: "SOHO", equipment: "Elevador 2", frequency: "Mensual", dayNum: 2, dayLabel: "Miércoles 2 Dic", isAmber: false, isZepto: false },
+            { id: "4", displayNo: "4", project: "SOHO", equipment: "Elevador 1", frequency: "Mensual", dayNum: 2, dayLabel: "Miércoles 2 Dic", isAmber: false, isZepto: false },
+            { id: "5", displayNo: "5", project: "NUA 12", equipment: "Elevador 1", frequency: "Mensual", dayNum: 3, dayLabel: "Jueves 3 Dic", isAmber: false, isZepto: false },
+            { id: "6", displayNo: "6", project: "NUA 12", equipment: "Elevador 2", frequency: "Mensual", dayNum: 3, dayLabel: "Jueves 3 Dic", isAmber: false, isZepto: false },
+            { id: "7", displayNo: "7", project: "MINECO", equipment: "Elevador 1", frequency: "Mensual", dayNum: 3, dayLabel: "Jueves 3 Dic", isAmber: false, isZepto: false },
+            { id: "8", displayNo: "8", project: "CONGRESO", equipment: "Elevador 2", frequency: "Mensual", dayNum: 4, dayLabel: "Viernes 4 Dic", isAmber: false, isZepto: false },
+            { id: "9", displayNo: "9", project: "MINECO", equipment: "Elevador 2", frequency: "Mensual", dayNum: 5, dayLabel: "Sábado 5 Dic", isAmber: false, isZepto: false },
+            { id: "10", displayNo: "10", project: "MINECO", equipment: "Elevador 3", frequency: "Mensual", dayNum: 5, dayLabel: "Sábado 5 Dic", isAmber: false, isZepto: false },
+            { id: "11", displayNo: "11", project: "INTECAP TICS", equipment: "Elevador 3", frequency: "Mensual", dayNum: 7, dayLabel: "Lunes 7 Dic", isAmber: false, isZepto: false },
+            { id: "12", displayNo: "12", project: "INTECAP TICS", equipment: "Elevador 1", frequency: "Mensual", dayNum: 7, dayLabel: "Lunes 7 Dic", isAmber: false, isZepto: false },
+            { id: "13", displayNo: "13", project: "INTECAP TICS", equipment: "Elevador 2", frequency: "Mensual", dayNum: 8, dayLabel: "Martes 8 Dic", isAmber: false, isZepto: false },
+            { id: "14", displayNo: "14", project: "INTECAP TICS", equipment: "Elevador 4", frequency: "Mensual", dayNum: 8, dayLabel: "Martes 8 Dic", isAmber: false, isZepto: false },
+            { id: "15", displayNo: "15", project: "GENPACT", equipment: "Elevador 1", frequency: "Mensual", dayNum: 9, dayLabel: "Miércoles 9 Dic", isAmber: false, isZepto: false },
+            { id: "16", displayNo: "16", project: "GENPACT", equipment: "Elevador 2", frequency: "Mensual", dayNum: 9, dayLabel: "Miércoles 9 Dic", isAmber: false, isZepto: false },
+            { id: "17", displayNo: "17", project: "GENPACT", equipment: "Elevador 3", frequency: "Mensual", dayNum: 10, dayLabel: "Jueves 10 Dic", isAmber: false, isZepto: false },
+            { id: "18", displayNo: "18", project: "GENPACT", equipment: "Elevador 4", frequency: "Mensual", dayNum: 10, dayLabel: "Jueves 10 Dic", isAmber: false, isZepto: false },
+            { id: "19", displayNo: "19", project: "GENPACT KOYO", equipment: "Elevador 5", frequency: "Mensual", dayNum: 11, dayLabel: "Viernes 11 Dic", isAmber: false, isZepto: false },
+            { id: "20", displayNo: "20", project: "LUBRI IMPORT", equipment: "Elevador 1", frequency: "Mensual", dayNum: 11, dayLabel: "Viernes 11 Dic", isAmber: false, isZepto: false },
+            { id: "21", displayNo: "21", project: "ZEPTO", equipment: "Apoyo a Torre 1", frequency: "Jornada Especial", dayNum: 12, dayLabel: "Sábado 12 Dic", isAmber: true, isZepto: true },
+            { id: "22", displayNo: "22", project: "ARMONIA", equipment: "Elevador 3", frequency: "Mensual", dayNum: 14, dayLabel: "Lunes 14 Dic", isAmber: false, isZepto: false },
+            { id: "23", displayNo: "23", project: "ARMONIA", equipment: "Elevador 1", frequency: "Mensual", dayNum: 14, dayLabel: "Lunes 14 Dic", isAmber: false, isZepto: false },
+            { id: "24", displayNo: "24", project: "ARMONIA", equipment: "Elevador 2", frequency: "Mensual", dayNum: 15, dayLabel: "Martes 15 Dic", isAmber: false, isZepto: false },
+            { id: "25", displayNo: "25", project: "LATIN PROJECT", equipment: "Elevador 1", frequency: "Mensual", dayNum: 15, dayLabel: "Martes 15 Dic", isAmber: false, isZepto: false },
+            { id: "26", displayNo: "26", project: "MILEA", equipment: "Elevador 2", frequency: "Bimestral próximo en C", dayNum: 16, dayLabel: "Miércoles 16 Dic", isAmber: true, isZepto: false },
+            { id: "27", displayNo: "27", project: "MILEA", equipment: "Elevador 1", frequency: "Bimestral próximo en C", dayNum: 16, dayLabel: "Miércoles 16 Dic", isAmber: true, isZepto: false },
+            { id: "28", displayNo: "28", project: "SANTELI", equipment: "Elevador 1", frequency: "Mensual", dayNum: 17, dayLabel: "Jueves 17 Dic", isAmber: false, isZepto: false },
+            { id: "29", displayNo: "29", project: "SANTELI", equipment: "Elevador 2", frequency: "Mensual", dayNum: 17, dayLabel: "Jueves 17 Dic", isAmber: false, isZepto: false },
+            { id: "30", displayNo: "30", project: "CRAMSA", equipment: "Elevador 1", frequency: "Mensual", dayNum: 18, dayLabel: "Viernes 18 Dic", isAmber: false, isZepto: false },
+            { id: "31", displayNo: "31", project: "CRAMSA", equipment: "Elevador 2", frequency: "Mensual", dayNum: 18, dayLabel: "Viernes 18 Dic", isAmber: false, isZepto: false },
+            { id: "32", displayNo: "32", project: "CRAMSA", equipment: "Elevador 3", frequency: "Mensual", dayNum: 18, dayLabel: "Viernes 18 Dic", isAmber: false, isZepto: false }
+        ];
+
+        // Estado global de la aplicación
+        let appState = {
+            completed: {}, // { [id]: true }
+            notes: {},     // { [id]: "nota técnica" }
+            openNotes: {}, // { [id]: true } para desplegar campo de nota en tarjeta
+            view: "day",   // "day" | "table"
+            filter: "all", // "all" | "pending" | "completed"
+            search: ""
+        };
+
+        /**
+         * Cargar datos desde v3 o migrar automáticamente desde v2 si existe
+         */
+        function loadFromStorage() {
+            try {
+                const rawV3 = localStorage.getItem(STORAGE_KEY);
+                if (rawV3) {
+                    const parsed = JSON.parse(rawV3);
+                    if (parsed && typeof parsed === "object") {
+                        appState.completed = parsed.completed || {};
+                        appState.notes = parsed.notes || {};
+                        return;
+                    }
+                }
+
+                // Migración automática desde jonathan_castillo_dic2026_v2
+                const rawV2 = localStorage.getItem(PREV_STORAGE_KEY);
+                if (rawV2) {
+                    const parsedV2 = JSON.parse(rawV2);
+                    if (parsedV2 && typeof parsedV2 === "object") {
+                        const oldCompleted = parsedV2.completed || {};
+                        const oldNotes = parsedV2.notes || {};
+                        const migratedCompleted = {};
+                        const migratedNotes = {};
+
+                        // Mapear IDs antiguos al nuevo orden (1..20 iguales, ZEPTO -> 21, 21..31 -> 22..32)
+                        Object.keys(oldCompleted).forEach(oldId => {
+                            if (!oldCompleted[oldId]) return;
+                            if (oldId === "ZEPTO") {
+                                migratedCompleted["21"] = true;
+                            } else {
+                                const num = parseInt(oldId, 10);
+                                if (!isNaN(num)) {
+                                    const newId = num <= 20 ? String(num) : String(num + 1);
+                                    migratedCompleted[newId] = true;
+                                }
+                            }
+                        });
+
+                        Object.keys(oldNotes).forEach(oldId => {
+                            if (!oldNotes[oldId]) return;
+                            if (oldId === "ZEPTO") {
+                                migratedNotes["21"] = oldNotes[oldId];
+                            } else {
+                                const num = parseInt(oldId, 10);
+                                if (!isNaN(num)) {
+                                    const newId = num <= 20 ? String(num) : String(num + 1);
+                                    migratedNotes[newId] = oldNotes[oldId];
+                                }
+                            }
+                        });
+
+                        appState.completed = migratedCompleted;
+                        appState.notes = migratedNotes;
+                        saveToStorage();
+                    }
+                }
+            } catch (err) {
+                console.error("Error cargando datos guardados:", err);
+            }
+        }
+
+        // Guardar datos persistentes en localStorage
+        function saveToStorage() {
+            try {
+                const payload = {
+                    completed: appState.completed,
+                    notes: appState.notes,
+                    updatedAt: new Date().toISOString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.error("Error guardando datos:", err);
+            }
+        }
+
+        // Mostrar notificación breve (toast)
+        let toastTimeout = null;
+        function showToast(text, isPositive = true) {
+            const toastEl = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            const iconEl = document.getElementById("toast-icon");
+
+            msgEl.textContent = text;
+            iconEl.className = `w-2.5 h-2.5 rounded-full ${isPositive ? "bg-[#10b981]" : "bg-[#f59e0b]"}`;
+
+            toastEl.classList.remove("opacity-0");
+            toastEl.classList.add("opacity-100");
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove("opacity-100");
+                toastEl.classList.add("opacity-0");
+            }, 1800);
+        }
+
+        // Marcar o desmarcar con 'X' un ítem
+        function toggleMark(id) {
+            const item = SCHEDULE_ITEMS.find(x => x.id === id);
+            const title = item ? `#${item.displayNo} ${item.project}` : id;
+
+            if (appState.completed[id]) {
+                delete appState.completed[id];
+                showToast(`${title} desmarcado`, false);
+            } else {
+                appState.completed[id] = true;
+                showToast(`¡${title} marcado con X!`, true);
+            }
+
+            saveToStorage();
+            renderApp();
+        }
+
+        // Desplegar/ocultar campo de nota técnica en tarjeta
+        function toggleNoteDrawer(id) {
+            if (appState.openNotes[id]) {
+                delete appState.openNotes[id];
+            } else {
+                appState.openNotes[id] = true;
+            }
+            renderApp();
+            if (appState.openNotes[id]) {
+                setTimeout(() => {
+                    const input = document.getElementById(`note-input-${id}`);
+                    if (input) input.focus();
+                }, 40);
+            }
+        }
+
+        // Actualizar nota técnica al escribir
+        function updateItemNote(id, value) {
+            const trimmed = value.trim();
+            if (trimmed) {
+                appState.notes[id] = value;
+            } else {
+                delete appState.notes[id];
+            }
+            saveToStorage();
+        }
+
+        // Copiar resumen de avance al portapapeles
+        function copyProgressSummary() {
+            const total = SCHEDULE_ITEMS.length;
+            const doneItems = SCHEDULE_ITEMS.filter(i => appState.completed[i.id]);
+            const pendingItems = SCHEDULE_ITEMS.filter(i => !appState.completed[i.id]);
+            const percent = Math.round((doneItems.length / total) * 100);
+
+            const lines = [
+                `📋 *PROGRAMACIÓN DICIEMBRE 2026 — JONATHAN CASTILLO*`,
+                `Avance: ${doneItems.length}/${total} (${percent}%)`,
+                ``,
+                `✅ *COMPLETADOS (X):*`
+            ];
+
+            if (doneItems.length === 0) {
+                lines.push(`- Ninguno marcado todavía`);
+            } else {
+                doneItems.forEach(item => {
+                    const noteStr = appState.notes[item.id] ? ` [Nota: ${appState.notes[item.id].trim()}]` : "";
+                    lines.push(`[X] #${item.displayNo} ${item.project} - ${item.equipment} (${item.dayLabel})${noteStr}`);
+                });
+            }
+
+            lines.push(``);
+            lines.push(`⏳ *PENDIENTES (${pendingItems.length}):*`);
+            if (pendingItems.length === 0) {
+                lines.push(`- ¡Todo completado!`);
+            } else {
+                pendingItems.forEach(item => {
+                    lines.push(`[ ] #${item.displayNo} ${item.project} - ${item.equipment} (${item.dayLabel})`);
+                });
+            }
+
+            const summaryText = lines.join("\n");
+
+            try {
+                const tempTextarea = document.createElement("textarea");
+                tempTextarea.value = summaryText;
+                tempTextarea.style.position = "fixed";
+                tempTextarea.style.left = "-9999px";
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempTextarea);
+                showToast("¡Resumen copiado al portapapeles!", true);
+            } catch (err) {
+                showToast("No se pudo copiar el resumen", false);
+            }
+        }
+
+        // Actualizar barra y contadores superiores
+        function updateHeaderStats() {
+            const total = SCHEDULE_ITEMS.length;
+            const doneCount = Object.keys(appState.completed).length;
+            const pendingCount = total - doneCount;
+            const percent = Math.round((doneCount / total) * 100);
+
+            document.getElementById("completed-count").textContent = doneCount;
+            document.getElementById("completed-percent").textContent = `${percent}%`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+            document.getElementById("pending-badge").textContent = pendingCount;
+            document.getElementById("done-badge").textContent = doneCount;
+        }
+
+        // Filtrar ítems por búsqueda y estado
+        function getFilteredItems() {
+            const q = appState.search.trim().toLowerCase();
+            return SCHEDULE_ITEMS.filter(item => {
+                const isDone = !!appState.completed[item.id];
+
+                if (appState.filter === "pending" && isDone) return false;
+                if (appState.filter === "completed" && !isDone) return false;
+
+                if (q) {
+                    const noteText = (appState.notes[item.id] || "").toLowerCase();
+                    const searchable = `${item.displayNo} ${item.project} ${item.equipment} ${item.frequency} ${item.dayLabel} ${noteText}`.toLowerCase();
+                    return searchable.includes(q);
+                }
+
+                return true;
+            });
+        }
+
+        // Escapar HTML para atributos y texto seguro
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Renderizar Vista por Día (Tarjetas táctiles grandes agrupadas cronológicamente)
+        function renderDayView(items) {
+            const container = document.getElementById("content-area");
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-8 text-center">
+                        <p class="text-white font-bold text-base">No hay equipos que coincidan con la búsqueda</p>
+                        <p class="text-slate-400 text-xs mt-1">Borra el texto del buscador o cambia el filtro a "Todos".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Agrupar por fecha manteniendo orden cronológico del 1 al 18
+            const dayGroups = [];
+            const dayMap = {};
+
+            items.forEach(item => {
+                if (!dayMap[item.dayNum]) {
+                    dayMap[item.dayNum] = {
+                        dayNum: item.dayNum,
+                        dayLabel: item.dayLabel,
+                        isZeptoDay: item.isZepto,
+                        items: []
+                    };
+                    dayGroups.push(dayMap[item.dayNum]);
+                }
+                dayMap[item.dayNum].items.push(item);
+            });
+
+            let html = "";
+
+            dayGroups.forEach(group => {
+                const totalDay = group.items.length;
+                const doneDay = group.items.filter(i => appState.completed[i.id]).length;
+                const allDayDone = doneDay === totalDay;
+                const isToday = group.dayNum === 5; // Sábado 5 Dic
+
+                html += `
+                    <section class="space-y-2.5">
+                        <!-- Encabezado de Fecha -->
+                        <div class="flex items-center justify-between px-1">
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-sm sm:text-base font-extrabold tracking-tight ${group.isZeptoDay ? "text-[#f59e0b]" : "text-white"}">
+                                    ${group.dayLabel}
+                                </h2>
+                                ${isToday ? `<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-emerald-500/20 text-[#10b981] border border-emerald-500/40">Hoy</span>` : ""}
+                                ${group.isZeptoDay ? `<span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-500/20 text-[#f59e0b] border border-amber-500/40">Jornada Especial</span>` : ""}
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${allDayDone ? "bg-emerald-500/20 text-[#10b981] border border-emerald-500/40" : "bg-[#1e293b] text-slate-300 border border-slate-700"}">
+                                ${doneDay}/${totalDay} hechos
+                            </span>
+                        </div>
+
+                        <!-- Tarjetas del Día -->
+                        <div class="grid grid-cols-1 ${group.isZeptoDay ? "" : "sm:grid-cols-2"} gap-3">
+                `;
+
+                group.items.forEach(item => {
+                    const isDone = !!appState.completed[item.id];
+                    const note = appState.notes[item.id] || "";
+                    const isNoteOpen = !!appState.openNotes[item.id] || note.trim().length > 0;
+
+                    let cardClasses = "bg-[#1e293b] border-slate-700/80 hover:border-slate-500";
+                    if (isDone) {
+                        cardClasses = "bg-[#1e293b]/55 border-[#10b981]/50";
+                    } else if (item.isAmber) {
+                        cardClasses = "bg-amber-950/25 border-[#f59e0b]/50 hover:border-[#f59e0b]";
+                    }
+
+                    html += `
+                        <div class="rounded-2xl border transition-all duration-150 shadow-lg overflow-hidden ${cardClasses}">
+                            <!-- Área Principal Táctil para Marcar/Desmarcar X -->
+                            <div 
+                                onclick="toggleMark('${item.id}')"
+                                role="button"
+                                tabindex="0"
+                                aria-pressed="${isDone}"
+                                class="group select-none cursor-pointer p-4 flex items-start justify-between gap-3.5 active:bg-slate-800/40"
+                            >
+                                <!-- Izquierda: Botón Grande X + Info -->
+                                <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                                        isDone 
+                                            ? "bg-[#10b981] text-slate-950 shadow-md shadow-emerald-500/25 border-2 border-emerald-300" 
+                                            : item.isAmber
+                                                ? "bg-[#0f172a] border-2 border-dashed border-[#f59e0b]/70 text-[#f59e0b] group-hover:border-[#f59e0b]"
+                                                : "bg-[#0f172a] border-2 border-dashed border-slate-600 text-slate-500 group-hover:border-slate-400"
+                                    }">
+                                        ${isDone 
+                                            ? `<span class="text-2xl font-black leading-none">X</span>` 
+                                            : `<span class="text-xs font-extrabold">#${item.displayNo}</span>`
+                                        }
+                                    </div>
+
+                                    <!-- Detalles del Edificio y Equipo -->
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                                                item.isAmber 
+                                                    ? "bg-amber-500/20 text-[#f59e0b] border border-amber-500/30" 
+                                                    : "bg-[#0f172a] text-slate-300 border border-slate-700"
+                                            }">
+                                                No. ${item.displayNo}
+                                            </span>
+                                            <h3 class="text-base font-extrabold tracking-tight truncate ${isDone ? "line-through text-slate-400" : "text-white"}">
+                                                ${item.project}
+                                            </h3>
+                                        </div>
+
+                                        <p class="text-sm font-semibold mt-1 ${
+                                            isDone 
+                                                ? "line-through text-slate-500" 
+                                                : item.isZepto 
+                                                    ? "text-[#f59e0b]" 
+                                                    : "text-[#10b981]"
+                                        }">
+                                            ${item.equipment}
+                                        </p>
+
+                                        ${item.frequency !== "Mensual" ? `
+                                            <div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[#f59e0b] text-[11px] font-bold">
+                                                <span>★</span> ${item.frequency}
+                                            </div>
+                                        ` : ""}
+                                    </div>
+                                </div>
+
+                                <!-- Derecha: Estado + Botón Desplegar Nota -->
+                                <div class="flex flex-col items-end justify-between self-stretch shrink-0">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                                        isDone 
+                                            ? "bg-emerald-500/20 text-[#10b981] border border-emerald-500/40" 
+                                            : "bg-[#0f172a] text-slate-400 border border-slate-700"
+                                    }">
+                                        ${isDone ? "Hecho" : "Pendiente"}
+                                    </span>
+
+                                    <button 
+                                        type="button"
+                                        onclick="event.stopPropagation(); toggleNoteDrawer('${item.id}')"
+                                        title="Desplegar nota técnica"
+                                        class="mt-3 px-2.5 py-1.5 rounded-xl border transition flex items-center gap-1 text-xs font-bold ${
+                                            note.trim() 
+                                                ? "bg-amber-500/20 border-[#f59e0b]/50 text-[#f59e0b]" 
+                                                : "bg-[#0f172a] border-slate-700 text-slate-300 hover:text-white hover:border-slate-500"
+                                        }"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                        <span>Nota</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Campo Desplegable de Nota Técnica -->
+                            ${isNoteOpen ? `
+                                <div class="px-4 pb-3.5 pt-2 bg-[#0f172a]/75 border-t border-slate-800/90" onclick="event.stopPropagation()">
+                                    <label for="note-input-${item.id}" class="block text-[11px] font-bold text-slate-400 mb-1">
+                                        Nota técnica / Observación de campo:
+                                    </label>
+                                    <input 
+                                        id="note-input-${item.id}"
+                                        type="text"
+                                        value="${escapeHtml(note)}"
+                                        oninput="updateItemNote('${item.id}', this.value)"
+                                        placeholder="Escribe aquí observaciones del equipo..."
+                                        class="w-full bg-[#0f172a] border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-200 placeholder-slate-500 focus:outline-none focus:border-[#f59e0b]"
+                                    >
+                                </div>
+                            ` : ""}
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </section>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Renderizar Vista Tabla (Hoja impresa con cuadrícula de días 1 al 18 de diciembre)
+        function renderTableView(items) {
+            const container = document.getElementById("content-area");
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl p-8 text-center">
+                        <p class="text-white font-bold text-base">No se encontraron filas con ese filtro</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Cabecera de los días 1 al 18
+            const dayHeadersHtml = TABLE_DAYS.map(d => `
+                <th class="px-1.5 py-2 text-center border-l border-slate-700/80 min-w-[36px] ${
+                    d.zeptoDay 
+                        ? "bg-amber-500/20 text-[#f59e0b]" 
+                        : d.weekend 
+                            ? "bg-emerald-950/40 text-emerald-300" 
+                            : "text-slate-300"
+                }">
+                    <div class="text-[10px] font-bold leading-none">${d.letter}</div>
+                    <div class="text-xs font-black mt-0.5">${d.num}</div>
+                </th>
+            `).join("");
+
+            // Filas de los 32 ítems
+            const rowsHtml = items.map(item => {
+                const isDone = !!appState.completed[item.id];
+                const note = appState.notes[item.id] || "";
+
+                const cellsHtml = TABLE_DAYS.map(d => {
+                    const isScheduledCell = d.num === item.dayNum;
+                    const baseBg = d.zeptoDay 
+                        ? "bg-amber-500/10" 
+                        : d.weekend 
+                            ? "bg-emerald-950/20" 
+                            : "";
+
+                    if (!isScheduledCell) {
+                        return `<td class="border-l border-slate-800/80 ${baseBg}"></td>`;
+                    }
+
+                    return `
+                        <td class="p-1 text-center border-l border-slate-700/80 ${baseBg}">
+                            <button 
+                                type="button"
+                                onclick="toggleMark('${item.id}')"
+                                title="Marcar/Desmarcar ${item.project} (${item.dayLabel})"
+                                class="w-8 h-8 mx-auto rounded-lg flex items-center justify-center font-black text-base transition active:scale-90 ${
+                                    isDone 
+                                        ? item.isAmber
+                                            ? "bg-[#f59e0b] text-slate-950 shadow-sm shadow-amber-500/30 border border-amber-300"
+                                            : "bg-[#10b981] text-slate-950 shadow-sm shadow-emerald-500/30 border border-emerald-300"
+                                        : item.isAmber 
+                                            ? "bg-[#0f172a] border-2 border-dashed border-[#f59e0b] text-transparent hover:bg-amber-500/10" 
+                                            : "bg-[#0f172a] border-2 border-dashed border-slate-500 text-transparent hover:border-[#10b981]"
+                                }"
+                            >
+                                X
+                            </button>
+                        </td>
+                    `;
+                }).join("");
+
+                return `
+                    <tr class="border-b border-slate-800 transition ${
+                        isDone 
+                            ? "bg-emerald-950/15" 
+                            : item.isAmber 
+                                ? "bg-amber-950/20" 
+                                : "hover:bg-slate-800/50"
+                    }">
+                        <td class="sticky left-0 z-10 px-2.5 py-2.5 text-center font-extrabold text-xs border-r border-slate-800 ${
+                            item.isAmber ? "bg-[#262118] text-[#f59e0b]" : "bg-[#1e293b] text-slate-300"
+                        }">
+                            ${item.displayNo}
+                        </td>
+                        <td class="sticky left-9 z-10 px-3 py-2.5 border-r border-slate-800 min-w-[145px] ${
+                            item.isAmber ? "bg-[#262118]" : "bg-[#1e293b]"
+                        }">
+                            <span class="font-extrabold text-xs sm:text-sm ${
+                                isDone ? "line-through text-slate-400" : item.isAmber ? "text-[#f59e0b]" : "text-white"
+                            }">
+                                ${item.project}
+                            </span>
+                            ${note.trim() ? `<div class="text-[10px] text-amber-300 truncate max-w-[140px] mt-0.5">Nota: ${escapeHtml(note)}</div>` : ""}
+                        </td>
+                        <td class="px-3 py-2.5 text-xs font-semibold whitespace-nowrap ${
+                            isDone ? "line-through text-slate-500" : item.isAmber ? "text-[#f59e0b]" : "text-[#10b981]"
+                        }">
+                            ${item.equipment}
+                        </td>
+                        <td class="px-3 py-2.5 text-xs whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${
+                                item.isAmber 
+                                    ? "bg-amber-500/20 text-[#f59e0b] border border-amber-500/30" 
+                                    : "bg-[#0f172a] text-slate-300 border border-slate-700"
+                            }">
+                                ${item.frequency}
+                            </span>
+                        </td>
+                        ${cellsHtml}
+                    </tr>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="bg-[#1e293b] border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+                    <div class="px-4 py-2.5 bg-[#0f172a] border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Desliza horizontalmente para ver los días del 1 al 18 de diciembre →</span>
+                        <span class="text-[#10b981] font-bold">Pulsa la casilla punteada para poner X</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#0f172a] border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-300">
+                                    <th class="sticky left-0 z-20 bg-[#0f172a] px-2.5 py-2.5 text-center border-r border-slate-800 w-9">No.</th>
+                                    <th class="sticky left-9 z-20 bg-[#0f172a] px-3 py-2.5 border-r border-slate-800">Edificio / Cliente</th>
+                                    <th class="px-3 py-2.5">Equipo</th>
+                                    <th class="px-3 py-2.5">Frecuencia / Obs.</th>
+                                    ${dayHeadersHtml}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizado principal
+        function renderApp() {
+            updateHeaderStats();
+            const filtered = getFilteredItems();
+            if (appState.view === "day") {
+                renderDayView(filtered);
+            } else {
+                renderTableView(filtered);
+            }
+        }
+
+        // Inicialización de eventos al cargar la página
+        document.addEventListener("DOMContentLoaded", () => {
+            loadFromStorage();
+            renderApp();
+
+            // Pestañas de Vista
+            const tabDayBtn = document.getElementById("tab-day-view");
+            const tabTableBtn = document.getElementById("tab-table-view");
+
+            tabDayBtn.addEventListener("click", () => {
+                appState.view = "day";
+                tabDayBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#1e293b] text-white shadow-sm border border-slate-600/50 transition flex items-center justify-center gap-1.5";
+                tabTableBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5";
+                renderApp();
+            });
+
+            tabTableBtn.addEventListener("click", () => {
+                appState.view = "table";
+                tabTableBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#1e293b] text-white shadow-sm border border-slate-600/50 transition flex items-center justify-center gap-1.5";
+                tabDayBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-200 transition flex items-center justify-center gap-1.5";
+                renderApp();
+            });
+
+            // Buscador en tiempo real
+            const searchInput = document.getElementById("search-input");
+            const clearSearchBtn = document.getElementById("clear-search");
+
+            searchInput.addEventListener("input", (e) => {
+                appState.search = e.target.value;
+                clearSearchBtn.classList.toggle("hidden", !appState.search);
+                renderApp();
+            });
+
+            clearSearchBtn.addEventListener("click", () => {
+                appState.search = "";
+                searchInput.value = "";
+                clearSearchBtn.classList.add("hidden");
+                renderApp();
+            });
+
+            // Botones de filtro rápido
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    appState.filter = btn.dataset.filter;
+                    document.querySelectorAll(".filter-btn").forEach(b => {
+                        b.className = "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#0f172a] text-slate-300 border border-slate-700/80 hover:border-slate-500 transition whitespace-nowrap";
+                    });
+                    btn.className = "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#10b981] text-slate-950 transition whitespace-nowrap";
+                    renderApp();
+                });
+            });
+
+            // Botón Copiar Resumen
+            document.getElementById("copy-summary-btn").addEventListener("click", copyProgressSummary);
+
+            // Eventos Modal Reiniciar
+            const resetModal = document.getElementById("reset-modal");
+            document.getElementById("open-reset-modal").addEventListener("click", () => {
+                resetModal.classList.remove("hidden");
+                resetModal.classList.add("flex");
+            });
+
+            document.getElementById("cancel-reset-btn").addEventListener("click", () => {
+                resetModal.classList.add("hidden");
+                resetModal.classList.remove("flex");
+            });
+
+            document.getElementById("confirm-reset-marks").addEventListener("click", () => {
+                appState.completed = {};
+                saveToStorage();
+                resetModal.classList.add("hidden");
+                resetModal.classList.remove("flex");
+                showToast("Todas las marcas (X) fueron reiniciadas", false);
+                renderApp();
+            });
+        });
+    </script>
+</body>
+</html>
