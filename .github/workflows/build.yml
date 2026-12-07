@@ -1,0 +1,77 @@
+name: Crear APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # 1) Tu HTML se queda igual; aqui se crea la version sin internet
+      - name: Preparar app sin internet
+        run: |
+          npm init -y
+          npm i tailwindcss@3.4.17 @fontsource/inter @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          python3 - <<'PY'
+          import glob, re, os
+          src = sorted(glob.glob('*.html'))[0]
+          h = open(src, encoding='utf-8').read()
+          h = re.sub(r'<script src="https://cdn\.tailwindcss\.com"></script>\s*', '', h)
+          h = re.sub(r'<link[^>]*(googleapis|gstatic)[^>]*>\s*', '', h)
+          h = re.sub(r'<script>\s*tailwind\.config\s*=.*?</script>\s*', '', h, flags=re.S)
+          links = '<link rel="stylesheet" href="tailwind.css">\n'
+          for w in (400, 500, 600, 700, 800, 900):
+              links += '<link rel="stylesheet" href="fonts/latin-%d.css">\n' % w
+          h = h.replace('</head>', links + '</head>', 1)
+          os.makedirs('www', exist_ok=True)
+          open('www/index.html', 'w', encoding='utf-8').write(h)
+          PY
+          echo "module.exports={darkMode:'class',content:['./www/index.html'],theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}" > tailwind.config.js
+          printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > input.css
+          npx tailwindcss -i input.css -o www/tailwind.css --minify
+          mkdir -p www/fonts
+          cp -r node_modules/@fontsource/inter/files www/fonts/files
+          for w in 400 500 600 700 800 900; do cp node_modules/@fontsource/inter/latin-$w.css www/fonts/; done
+
+      # 2) Convertir a app Android con Capacitor
+      - name: Crear proyecto Android
+        run: |
+          npx cap init "Mantenimiento" com.oliv.mantenimiento --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      # 3) Compilar el APK
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Mantenimiento.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mantenimiento-APK
+          path: Mantenimiento.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK ${{ github.run_number }}
+          files: Mantenimiento.apk
